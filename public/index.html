@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --forest: #1c3a2c;
+      --forest-2: #2a5240;
+      --sage: #9db8a2;
+      --ivory: #f5efe0;
+      --champagne: #d8bf8a;
+      --champagne-dark: #b99a5b;
+      --charcoal: #15191a;
+      --glass: rgba(18, 26, 22, 0.62);
+      --line: rgba(245, 239, 224, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "Lato", system-ui, sans-serif;
+      color: var(--ivory);
+      display: grid; place-items: center;
+      padding: 32px 18px;
+      position: relative;
+      background: var(--charcoal);
+      overflow-x: hidden;
+    }
+
+    /* ---------- Background ---------- */
+    .bg {
+      position: fixed; inset: 0; z-index: -2;
+      background:
+        url("https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=2000&q=80") center/cover no-repeat,
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23243d31'/><stop offset='1' stop-color='%23101612'/></linearGradient></defs><rect width='1200' height='800' fill='url(%23g)'/><g opacity='.9'><rect x='0' y='60' width='1200' height='10' fill='%2352402a'/><rect x='0' y='260' width='1200' height='10' fill='%2352402a'/><rect x='0' y='460' width='1200' height='10' fill='%2352402a'/><rect x='0' y='660' width='1200' height='10' fill='%2352402a'/></g></svg>") center/cover no-repeat;
+      filter: saturate(.85);
+    }
+    .bg::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at center, rgba(10,18,14,.35) 0%, rgba(8,13,11,.82) 100%),
+        linear-gradient(180deg, rgba(20,40,30,.45), rgba(10,14,12,.6));
+    }
+    .bokeh { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .bokeh span {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(216,191,138,.35), transparent 70%);
+      animation: float 14s ease-in-out infinite;
+    }
+    .bokeh span:nth-child(1) { width: 220px; height: 220px; left: 6%; top: 12%; }
+    .bokeh span:nth-child(2) { width: 160px; height: 160px; right: 8%; top: 20%; animation-delay: -4s; }
+    .bokeh span:nth-child(3) { width: 260px; height: 260px; right: 14%; bottom: 6%; animation-delay: -8s; }
+    .bokeh span:nth-child(4) { width: 120px; height: 120px; left: 14%; bottom: 14%; animation-delay: -2s; }
+    @keyframes float { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-24px) scale(1.08); } }
+
+    /* ---------- Glass panel ---------- */
+    .panel {
+      width: 100%; max-width: 460px;
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 36px 36px 30px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+      animation: rise .7s cubic-bezier(.2,.8,.2,1);
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 26px; }
+    .head h1 { font-family: "Playfair Display", Georgia, serif; font-size: 1.75rem; font-weight: 700; line-height: 1.15; }
+    .head p { font-size: .85rem; font-weight: 300; color: var(--sage); margin-top: 6px; }
+    .crest {
+      width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px;
+      display: grid; place-items: center;
+      background: linear-gradient(145deg, var(--forest-2), var(--forest));
+      border: 1px solid rgba(216,191,138,.45);
+      box-shadow: 0 8px 20px rgba(0,0,0,.4);
+    }
+
+    /* ---------- Fields ---------- */
+    .field { margin-bottom: 20px; }
+    label { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--champagne); margin-bottom: 8px; }
+    .control { position: relative; }
+    .control svg.ico {
+      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; fill: none; stroke: var(--sage); stroke-width: 1.6;
+      stroke-linecap: round; stroke-linejoin: round; pointer-events: none; transition: stroke .25s;
+    }
+    input, select {
+      width: 100%; height: 50px; padding: 0 16px 0 46px;
+      font: inherit; font-size: .95rem; color: var(--ivory);
+      background: rgba(245,239,224,.06);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      transition: border-color .25s, background .25s, box-shadow .25s, transform .25s;
+      appearance: none; -webkit-appearance: none;
+    }
+    input::placeholder { color: rgba(245,239,224,.38); }
+    input:hover, select:hover { background: rgba(245,239,224,.09); border-color: rgba(245,239,224,.28); }
+    input:focus, select:focus {
+      outline: none; background: rgba(245,239,224,.11);
+      border-color: var(--champagne);
+      box-shadow: 0 0 0 4px rgba(216,191,138,.14);
+    }
+    .control:focus-within svg.ico { stroke: var(--champagne); }
+    input[type="date"] { color-scheme: dark; }
+    select { cursor: pointer; padding-right: 44px; }
+    select option { background: #1b2a22; color: var(--ivory); }
+    .chev { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; stroke: var(--sage); fill: none; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      width: 100%; height: 52px; margin-top: 8px;
+      font: inherit; font-weight: 700; font-size: .9rem; letter-spacing: .12em; text-transform: uppercase;
+      color: #1a2a20;
+      background: linear-gradient(135deg, #ecd9a8, var(--champagne) 50%, var(--champagne-dark));
+      border: none; border-radius: 14px; cursor: pointer;
+      position: relative; overflow: hidden;
+      box-shadow: 0 10px 24px rgba(185,154,91,.28);
+      transition: transform .25s, box-shadow .25s, filter .25s;
+    }
+    .btn::after {
+      content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent);
+      transform: skewX(-20deg); transition: left .7s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(185,154,91,.4); }
+    .btn:hover::after { left: 130%; }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: .65; cursor: wait; }
+
+    /* ---------- Download strip ---------- */
+    .download {
+      margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .stat small { display: block; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); }
+    .stat strong { font-family: "Playfair Display", serif; font-size: 1.7rem; color: var(--ivory); line-height: 1.1; }
+    .stat strong span { font-family: "Lato"; font-size: .8rem; font-weight: 300; color: var(--sage); margin-left: 6px; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 13px 22px; font-size: .85rem; font-weight: 700; letter-spacing: .06em;
+      color: var(--ivory); text-decoration: none;
+      background: rgba(157,184,162,.14);
+      border: 1px solid rgba(157,184,162,.45);
+      border-radius: 14px;
+      transition: background .25s, border-color .25s, transform .25s, color .25s;
+    }
+    .btn-ghost svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+    .btn-ghost:hover { background: rgba(157,184,162,.26); border-color: var(--sage); transform: translateY(-2px); }
+    .btn-ghost:hover svg { transform: translateY(2px); }
+
+    .toast {
+      position: fixed; bottom: 26px; left: 50%; transform: translate(-50%, 90px);
+      padding: 13px 22px; border-radius: 999px; font-size: .9rem; font-weight: 700;
+      color: #1a2a20; background: var(--champagne);
+      box-shadow: 0 12px 30px rgba(0,0,0,.4);
+      opacity: 0; transition: all .35s; z-index: 10;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .toast.err { background: #e2a79b; }
+
+    @media (max-width: 480px) { .panel { padding: 28px 22px 24px; } .head h1 { font-size: 1.45rem; } }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="bokeh"><span></span><span></span><span></span><span></span></div>
+
+  <main class="panel">
+    <div class="head">
+      <div>
+        <h1>Student Registration</h1>
+        <p>Enter your details to join the academic community.</p>
+      </div>
+      <div class="crest">
+        <svg width="30" height="30" viewBox="0 0 48 48" fill="none">
+          <path d="M24 8L3 18.5 24 29l21-10.5L24 8z" fill="#d8bf8a"/>
+          <path d="M12 25v8c0 3 5.4 6 12 6s12-3 12-6v-8l-12 6-12-6z" fill="#9db8a2"/>
+          <path d="M42 19.5V31" stroke="#d8bf8a" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <form id="studentForm" autocomplete="off">
+      <div class="field">
+        <label for="name">Full Name</label>
+        <div class="control">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+          <input type="text" id="name" placeholder="Enter your full name" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="dob">Date of Birth</label>
+        <div class="control">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <input type="date" id="dob" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="subject">Subject Interest</label>
+        <div class="control">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/></svg>
+          <select id="subject" required>
+            <option value="">Select subject</option>
+            <option>Data Science</option>
+            <option>Artificial Intelligence</option>
+            <option>Design Thinking</option>
+            <option>Web Development</option>
+          </select>
+          <svg class="chev" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5"/></svg>
+        </div>
+      </div>
+
+      <button type="submit" class="btn" id="saveBtn">Save Details</button>
+    </form>
+
+    <div class="download">
+      <div class="stat">
+        <small>Registered</small>
+        <strong id="count">0<span>students</span></strong>
+      </div>
+      <a href="/api/export" class="btn-ghost">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+        Download Excel
+      </a>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const form = document.getElementById("studentForm");
+    const saveBtn = document.getElementById("saveBtn");
+    const toastEl = document.getElementById("toast");
+    const countEl = document.getElementById("count");
+
+    document.getElementById("dob").max = new Date().toISOString().split("T")[0];
+
+    function toast(msg, type) {
+      toastEl.textContent = msg;
+      toastEl.className = "toast show" + (type === "err" ? " err" : "");
+      setTimeout(() => (toastEl.className = "toast"), 2600);
+    }
+
+    async function loadCount() {
+      try {
+        const { count } = await (await fetch("/api/count")).json();
+        countEl.innerHTML = count + "<span>" + (count === 1 ? "student" : "students") + "</span>";
+      } catch {}
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+      try {
+        const res = await fetch("/api/students", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: form.name.value, dob: form.dob.value, subject: form.subject.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to save");
+        form.reset();
+        loadCount();
+        toast("Details saved successfully");
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Details";
+      }
+    });
+
+    loadCount();
+  </script>
+</body>
+</html>
