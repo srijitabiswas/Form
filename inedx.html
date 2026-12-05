@@ -31,6 +31,12 @@
             width: 100%;
             border-collapse: collapse;
         }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
         select {
     width: 100%;
     padding: 10px;
@@ -78,22 +84,23 @@
             <!-- Saved details will be appended here -->
         </tbody>
     </table>
-    <script>
-         document.getElementById("myForm").onsubmit = function(e) {
+     <script>
+
+        document.getElementById("myForm").onsubmit = function(e) {
 
             e.preventDefault();
 
             let name = document.getElementById("name").value;
             let dob = document.getElementById("dob").value;
-            let subject = document.querySelector('input[name="subject"]:checked').value;
+            let subject = document.getElementById("subject").value;
 
-            
             document.getElementById("detailsTable").innerHTML +=
                 "<tr><td>" + name + "</td><td>" + dob + "</td><td>" + subject + "</td></tr>";
 
             document.getElementById("myForm").reset();
 
-         };
-        </script>
+        };
+
+    </script>
     </body>
 </html>
