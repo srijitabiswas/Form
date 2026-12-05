@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Form</title>
+
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background-color: #f4f4f4;
+                margin:20px;
+                padding: 20px;
+            }
+            input[type="text"],  input[type="date"], input[type="number"] {
+                width: 100%;
+                padding: 10px;
+                margin: 5px 0 15px 0;
+                border: 1px solid #ccc;
+                border-radius: 4px;}
+            button {
+            padding: 10px 20px;
+            background-color: rgb(4, 2, 2);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            margin-top: 20px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        select {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0 15px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 16px;
+    background-color: white;
+}
+    </style>
+    </head>
+    <body>
+        <h1>Student Form</h1>
+        <form>
+            <label for="name">Name:</label>
+            <input type="text" id="name" required>
+
+            <label for="dob">Date of Birth:</label>
+            <input type="date" id="dob"  required>
+
+            <label>Subject Interest:</label>
+            <label for="subject"></label>
+
+<select id="subject" required>
+    <option value="">Select Subject</option>
+    <option value="Data Science">Data Science</option>
+    <option value="Artificial Intelligence">Artificial Intelligence</option>
+    <option value="Design Thinking">Design Thinking</option>
+    <option value="Web Development">Web Development</option>
+</select>
+        
+
+            <button type="submit">Save</button>
+        </form>
+        <h2>All Details</h2>
+
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Date of Birth</th>
+            <th>Subject Interested</th>
+        </tr>
+        <tbody id="detailsTable">
+            <!-- Saved details will be appended here -->
+        </tbody>
+    </table>
+    <script>
+         document.getElementById("myForm").onsubmit = function(e) {
+
+            e.preventDefault();
+
+            let name = document.getElementById("name").value;
+            let dob = document.getElementById("dob").value;
+            let subject = document.querySelector('input[name="subject"]:checked').value;
+
+            
+            document.getElementById("detailsTable").innerHTML +=
+                "<tr><td>" + name + "</td><td>" + dob + "</td><td>" + subject + "</td></tr>";
+
+            document.getElementById("myForm").reset();
+
+         };
+        </script>
+    </body>
+</html>
